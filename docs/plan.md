@@ -2,7 +2,7 @@
 
 ## Visitor experience
 
-- Show name, role, availability, selected work and résumé access in the first screen on desktop and phone.
+- Show name, role, selected work and résumé access in the first screen on desktop and phone.
 - Serve project summaries, evidence, contact links and case studies as HTML. Keep interactions optional. Use the sample order to explain message handling and inventory, then link directly to the public product preview.
 - Use recorded results for the Kubernetes investigation and gateway benchmark. Keep the unsuccessful diagnosis visible.
 

@@ -1,7 +1,6 @@
 export const facts = {
   name: "Hassnain Abbas",
   role: "AI & Backend Engineer",
-  availability: "full-time from 4 January 2027",
   location: "Islamabad, Pakistan",
   education:
     "BS Information Technology, Bahria University Islamabad · 2023 – Jan 2027",

@@ -60,10 +60,6 @@ export default function Home() {
       <WorkReveal />
       <section className="hero">
         <div className="intro">
-          <div className="availability">
-            <i />
-            Available full-time from Jan 4, 2027
-          </div>
           <h1>
             {facts.name}
             <em>.</em>
@@ -188,9 +184,6 @@ export default function Home() {
         <h2>
           Let’s build something reliable<em>.</em>
         </h2>
-        <p>
-          I’m available for full-time AI and backend roles from January 4, 2027.
-        </p>
         <div className="buttons">
           <a className="btn primary" href={"mailto:" + links.email}>
             <Mail />

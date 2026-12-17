@@ -22,15 +22,15 @@ test("chat shows the grounded answer", async ({ page }) => {
   await page.route("**/api/chat", (route) =>
     route.fulfill({
       json: {
-        answer: "Available from 4 January 2027.",
-        sources: ["Availability"],
+        answer: "Email Hassnain at abbashussnain818@gmail.com.",
+        sources: ["Links"],
       },
     }),
   );
   await page.goto("/");
   await page.getByLabel("Open chat assistant").click();
-  await page.getByText("Is he open to work?").click();
-  await expect(page.getByText("Available from 4 January 2027.")).toBeVisible();
+  await page.getByText("How can I contact him?").click();
+  await expect(page.getByText("Email Hassnain at abbashussnain818@gmail.com.")).toBeVisible();
 });
 test("search and sharing metadata use the deployment URL", async ({ page }) => {
   await page.goto("/");

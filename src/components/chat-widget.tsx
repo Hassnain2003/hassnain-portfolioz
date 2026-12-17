@@ -12,7 +12,7 @@ type ChatMessage = {
 const SUGGESTIONS = [
   "Best project?",
   "Tech stack?",
-  "Is he open to work?",
+  "How can I contact him?",
   "Why hire him?",
 ];
 
@@ -110,7 +110,7 @@ export function ChatWidget() {
         const replies = [
           facts.projects[0].description + " " + facts.projects[0].result,
           facts.skills.map((s) => s.items.join(", ")).join(". "),
-          "Hassnain is available " + facts.availability + ".",
+          "Email Hassnain at " + facts.links.email + ".",
           facts.projects[1].result + " " + facts.experience[1].description[1],
         ];
         if (index >= 0) {

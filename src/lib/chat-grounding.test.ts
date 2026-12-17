@@ -10,7 +10,7 @@ describe("chat grounding", () => {
   it("system prompt contains only facts", () => {
     expect(SYSTEM_PROMPT).toContain("Hassnain Abbas");
     expect(SYSTEM_PROMPT).toContain("AI & Backend Engineer");
-    expect(SYSTEM_PROMPT).toContain("4 January 2027");
+    expect(SYSTEM_PROMPT).not.toContain("Availability:");
     expect(SYSTEM_PROMPT).toContain("kube-triage");
     expect(SYSTEM_PROMPT).toContain("AgentDine");
     expect(SYSTEM_PROMPT).toContain("OpenAI-compatible LLM gateway");

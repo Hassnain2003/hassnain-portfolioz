@@ -5,7 +5,7 @@ describe("facts", () => {
   it("exports the expected identity", () => {
     expect(facts.name).toBe("Hassnain Abbas");
     expect(facts.role).toBe("AI & Backend Engineer");
-    expect(facts.availability).toBe("full-time from 4 January 2027");
+    expect(facts.location).toBe("Islamabad, Pakistan");
   });
 
   it("lists projects in the given order", () => {

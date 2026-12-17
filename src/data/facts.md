@@ -2,7 +2,7 @@
 
 Generated from `facts.ts` with `npm run facts:sync`.
 
-AI & Backend Engineer · Islamabad, Pakistan · Available full-time from 4 January 2027
+AI & Backend Engineer · Islamabad, Pakistan
 
 I build AI agents and the backend systems they run on, from WhatsApp ordering to Kubernetes diagnostics.
 

@@ -9,13 +9,14 @@ export function portfolioAnswer(input: string, previous: string[] = []) {
     sources: ["Portfolio facts", source],
     mode: "reference",
   });
-  if (/availab|looking for|open to|open for|when can|start date/.test(q))
-    return reply(
-      "Hassnain is available " +
-        facts.availability +
-        " for AI and backend engineering roles.",
-      "Availability",
-    );
+  if (
+    /availab|looking for work|open to work|open for work|when can (he|you|hassnain) (start|join)|start date|open to (roles|offers|opportunities)/.test(q)
+  )
+    return {
+      answer: "Please email Hassnain at " + facts.links.email + " to discuss timing.",
+      sources: ["Links"],
+      mode: "contact",
+    };
   if (
     /contact|email|linkedin|github profile|résumé|resume|\bcv\b|book a call/.test(
       q,
@@ -150,7 +151,7 @@ export function portfolioAnswer(input: string, previous: string[] = []) {
     );
   if (/^(hi|hello|hey)\b|who is|about hassnain|introduce/.test(q))
     return reply(
-      "Hassnain Abbas is an AI and backend engineer in Islamabad. Ask about AgentDine, kube-triage, the LLM gateway or his availability.",
+      "Hassnain Abbas is an AI and backend engineer in Islamabad. Ask about AgentDine, kube-triage, the LLM gateway or his experience.",
       "Identity",
     );
   return reply(

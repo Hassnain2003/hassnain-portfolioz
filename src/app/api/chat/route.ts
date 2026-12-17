@@ -129,7 +129,7 @@ export async function POST(request: Request) {
       .map((m) => m.content),
   );
   const fallback = () => NextResponse.json(reference);
-  if (!apiKey || reference.mode === "evaluation") return fallback();
+  if (!apiKey || reference.mode !== "reference") return fallback();
   let geminiResponse: Response;
   try {
     const contents =

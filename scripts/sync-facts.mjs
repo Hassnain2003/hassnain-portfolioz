@@ -15,7 +15,7 @@ const body =
   [
     "# " + f.name,
     "Generated from `facts.ts` with `npm run facts:sync`.",
-    f.role + " · " + f.location + " · Available " + f.availability,
+    f.role + " · " + f.location,
     f.bio,
     f.education,
     "## Contact",

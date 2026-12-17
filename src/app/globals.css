@@ -112,7 +112,6 @@ small,
 .advance,
 .textlink,
 .buttons a,
-.availability,
 .shortcut,
 .pipeline {
   display: flex;
@@ -235,27 +234,10 @@ small,
 .intro {
   padding-bottom: 26px;
 }
-.availability {
-  gap: 10px;
-  font-size: 13px;
-  color: #c1c8d5;
-  font-weight: 450;
-}
-.availability i {
-  background: #4ee3a2;
-  box-shadow:
-    0 0 0 4px #3ecc9418,
-    0 0 14px #54efaf44;
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin-left: 4px;
-}
 .hero h1 {
   font-size: clamp(44px, 5.48vw, 74px);
   letter-spacing: -0.067em;
-  margin: 26px 0 8px;
+  margin: 0 0 8px;
   font-weight: 670;
   line-height: 1.07;
   white-space: nowrap;
@@ -685,8 +667,8 @@ dd,
 .contact h2:not(.section-title h2) {
   font-size: clamp(36px, 4.3vw, 62px);
 }
-.contact p {
-  margin: 20px 0 28px;
+.contact .buttons {
+  margin-top: 28px;
 }
 footer {
   padding: 28px 50px 32px 0;
@@ -909,7 +891,7 @@ dialog svg {
   }
   .hero h1 {
     font-size: min(10.6vw, 65px);
-    margin: 20px 0 10px;
+    margin: 0 0 10px;
   }
   .hero h2 {
     font-size: clamp(24px, 6.2vw, 35px);
@@ -917,9 +899,6 @@ dialog svg {
   .intro p {
     max-width: 500px;
     margin: 18px 0 24px;
-  }
-  .availability {
-    font-size: 12px;
   }
   .social {
     margin-top: 23px;
@@ -1158,14 +1137,6 @@ dialog svg {
       translate: 0 -5px;
     }
   }
-  @keyframes signal {
-    from {
-      box-shadow: 0 0 0 3px #4ee3a24a;
-    }
-    to {
-      box-shadow: 0 0 0 10px #4ee3a200;
-    }
-  }
   .intro > :not(h1),
   .article > .lead,
   .hero figcaption {
@@ -1183,9 +1154,6 @@ dialog svg {
   }
   .intro .social {
     animation-delay: 205ms;
-  }
-  .availability i {
-    animation: signal 1.55s ease-out 350ms 2;
   }
   .hero figcaption {
     animation-delay: 260ms;
