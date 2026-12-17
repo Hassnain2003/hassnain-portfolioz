@@ -29,3 +29,7 @@ Each bar displays the upper end of its labeled range. A separate overload test r
 ## Experience
 
 Delta Plus attributed a 70% reduction in document retrieval time to the rollout. The portfolio preserves that attribution.
+
+## Local release measurements
+
+December 17, 2026, Chrome against the Next.js production server. Modern external homepage scripts totaled 140.2 KiB gzipped. Desktop Lighthouse performance scored 100. Mobile performance scored 94, 100 and 91 in three runs. Accessibility, best practices and SEO scored 100 on each run. These lab results vary with machine load. They are not production field data.
