@@ -1,3 +1,4 @@
+import runs from "@/data/evaluations.json";
 import { facts } from "@/data/facts";
 import { studies } from "@/data/case-studies";
 
@@ -80,7 +81,7 @@ export function portfolioAnswer(input: string, previous: string[] = []) {
   let index = patterns.findIndex((p) => p.test(q));
   if (
     index < 0 &&
-    /\bit\b|that project|tell me more|how did|what about|its |what went wrong/.test(
+    /\bit\b|that project|tell me more|how did|what about|its |what went wrong|miss|fail|schema/.test(
       q,
     )
   ) {
@@ -92,6 +93,29 @@ export function portfolioAnswer(input: string, previous: string[] = []) {
   if (index >= 0) {
     const p = facts.projects[index];
     const study = studies[p.slug];
+    if (
+      p.slug === "kube-triage" &&
+      /miss|fail|wrong|error|schema|accuracy|result|score|29|30|correct|evaluation|test|limit|weakness|mistake/.test(
+        q,
+      )
+    ) {
+      const miss = runs.find((r) => !r.correct);
+      if (miss)
+        return {
+          ...reply(
+            p.result +
+              " The missed diagnosis was run " +
+              miss.run +
+              " of the " +
+              miss.fault +
+              " scenario. The report failed schema validation (" +
+              miss.stopped_reason +
+              "), so the scorer counted it as a miss.",
+            p.name,
+          ),
+          mode: "evaluation",
+        };
+    }
     let answer = p.description.replace("I co-built", "Hassnain co-built");
     if (/stack|tools|technolog|built with|framework/.test(q))
       answer += " " + p.tags.join(", ") + ".";
@@ -120,7 +144,7 @@ export function portfolioAnswer(input: string, previous: string[] = []) {
     );
   if (/hire|projects?|portfolio|built|what does|work on/.test(q))
     return reply(
-      "Hassnain co-built AgentDine for restaurant operations, a Kubernetes diagnostic agent and an OpenAI-compatible gateway. " +
+      "Hassnain co-built AgentDine for restaurant operations. He also built a Kubernetes diagnostic agent and an OpenAI-compatible gateway. " +
         facts.projects[1].result,
       "Projects",
     );

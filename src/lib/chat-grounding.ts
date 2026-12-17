@@ -25,6 +25,7 @@ Email: ${facts.links.email}
 Resume: ${facts.links.resume ?? "/resume"}
 
 ## Projects
+The one missed kube-triage diagnosis was the second crash-loop attempt. Its report failed schema validation (invalid_schema). Do not claim all runs succeeded.
 ${facts.projects
   .map(
     (p) => `

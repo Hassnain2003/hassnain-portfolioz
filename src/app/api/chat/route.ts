@@ -121,17 +121,15 @@ export async function POST(request: Request) {
     );
   }
 
-  const fallback = () =>
-    NextResponse.json(
-      portfolioAnswer(
-        message,
-        history
-          ?.slice(0, -1)
-          .filter((m) => m.role === "user")
-          .map((m) => m.content),
-      ),
-    );
-  if (!apiKey) return fallback();
+  const reference = portfolioAnswer(
+    message,
+    history
+      ?.slice(0, -1)
+      .filter((m) => m.role === "user")
+      .map((m) => m.content),
+  );
+  const fallback = () => NextResponse.json(reference);
+  if (!apiKey || reference.mode === "evaluation") return fallback();
   let geminiResponse: Response;
   try {
     const contents =

@@ -48,3 +48,15 @@ it("checks unsafe input before returning any reference answer", async () => {
     400,
   );
 });
+
+it("reports the actual missed diagnosis even when a model is available", async () => {
+  vi.stubEnv("GEMINI_API_KEY", "test-only");
+  const provider = vi.fn();
+  vi.stubGlobal("fetch", provider);
+  const response = await POST(request("What went wrong in kube-triage?"));
+  const result = await response.json();
+  expect(result.mode).toBe("evaluation");
+  expect(result.answer).toContain("invalid_schema");
+  expect(result.answer).toContain("run 2");
+  expect(provider).not.toHaveBeenCalled();
+});
