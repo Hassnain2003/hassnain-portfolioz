@@ -1,3 +1,4 @@
+import { portfolioAnswer } from "@/lib/portfolio-answer";
 import { NextResponse } from "next/server";
 
 import {
@@ -47,12 +48,6 @@ export const runtime = "edge";
 export async function POST(request: Request) {
   // 1. Check API key is configured (server-side only, never in client bundle)
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: "Chat service not configured" },
-      { status: 503 },
-    );
-  }
 
   // 2. Restrict origins to my site
   const origin = request.headers.get("origin") ?? "";
@@ -126,7 +121,17 @@ export async function POST(request: Request) {
     );
   }
 
-  // 6. Call Gemini API with history
+  const fallback = () =>
+    NextResponse.json(
+      portfolioAnswer(
+        message,
+        history
+          ?.slice(0, -1)
+          .filter((m) => m.role === "user")
+          .map((m) => m.content),
+      ),
+    );
+  if (!apiKey) return fallback();
   let geminiResponse: Response;
   try {
     const contents =
@@ -137,11 +142,12 @@ export async function POST(request: Request) {
           }))
         : [{ parts: [{ text: message }] }];
 
-    geminiResponse = await fetch(`${GEMINI_API_URL}?key=${apiKey}`, {
+    geminiResponse = await fetch(GEMINI_API_URL, {
       method: "POST",
       signal: AbortSignal.timeout(15000),
       headers: {
         "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
       },
       body: JSON.stringify({
         systemInstruction: {
@@ -151,30 +157,21 @@ export async function POST(request: Request) {
         generationConfig: {
           temperature: 0.3,
           responseMimeType: "application/json",
-          maxOutputTokens: 250,
+          maxOutputTokens: 512,
         },
       }),
     });
   } catch {
-    return NextResponse.json(
-      { error: "Chat service unavailable" },
-      { status: 503 },
-    );
+    return fallback();
   }
-
   if (!geminiResponse.ok) {
-    return NextResponse.json({ error: "Chat service error" }, { status: 502 });
+    console.warn("Chat provider returned HTTP", geminiResponse.status);
+    return fallback();
   }
+  const geminiData = await geminiResponse.json().catch(() => null);
+  const content = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
 
-  const geminiData = await geminiResponse.json();
-  const content = geminiData.candidates?.[0]?.content?.parts?.[0]?.text;
-
-  if (!content) {
-    return NextResponse.json(
-      { error: "No response from chat service" },
-      { status: 502 },
-    );
-  }
+  if (!content) return fallback();
 
   // 7. Parse the JSON response from Gemini
   let parsed: {
@@ -190,12 +187,7 @@ export async function POST(request: Request) {
       .trim();
     parsed = JSON.parse(cleaned);
   } catch {
-    // Gemini didn't return valid JSON — treat as unknown
-    parsed = {
-      answer: "I don't know, please email me at abbashussnain818@gmail.com",
-      sources: [],
-      confidence: "low",
-    };
+    return fallback();
   }
 
   // 8. Validate sources against facts
@@ -204,7 +196,7 @@ export async function POST(request: Request) {
     typeof parsed.answer !== "string" ||
     !Array.isArray(parsed.sources)
   )
-    return NextResponse.json({ error: "Invalid reply" }, { status: 502 });
+    return fallback();
   parsed.sources = validateSources(parsed.sources);
 
   // 9. Safety net only: truly ungrounded answers (no sources AND model did not
@@ -220,8 +212,7 @@ export async function POST(request: Request) {
     !saysDontKnow &&
     !isOffTopicRedirect
   ) {
-    parsed.answer =
-      "I don't know, please email me at abbashussnain818@gmail.com";
+    return fallback();
   }
 
   return NextResponse.json(parsed);

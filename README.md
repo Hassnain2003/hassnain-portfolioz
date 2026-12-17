@@ -6,7 +6,7 @@ A Next.js 15 App Router portfolio for my work on restaurant operations, Kubernet
 
 ## Local development
 
-Use Node 22 and npm. Install dependencies with `npm ci` and run `npm run dev`. The portfolio and the recorded runs work without credentials. Only the optional server-side chat endpoint needs `GEMINI_API_KEY`. Keep it out of version control.
+Use Node 22 and npm. Install dependencies with `npm ci` and run `npm run dev`. The portfolio and the recorded runs work without credentials. Only the optional server-side chat endpoint needs `GEMINI_API_KEY`. Keep it out of version control. If Gemini is unavailable, the assistant matches common questions to portfolio facts and labels the answer accordingly.
 
 ## Content
 
