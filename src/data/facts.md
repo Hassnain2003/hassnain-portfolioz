@@ -1,71 +1,138 @@
-# Facts — Hassnain Abbas
+# Hassnain Abbas
 
-The single source of truth for this site. Every claim on the site traces to a line here, a repository, a test, a trace, or a measurement. Nothing else ships.
+Generated from `facts.ts` with `npm run facts:sync`.
 
-## Identity
+AI & Backend Engineer · Islamabad, Pakistan · Available full-time from 4 January 2027
 
-Name: Hassnain Abbas
-Role: AI & Backend Engineer building LLM agents and the infrastructure they run on.
-Availability: full-time from 4 January 2027
-Location: Islamabad, Pakistan
-Education: Final-year BS Information Technology student, Bahria University Islamabad, graduating January 2027
+I build AI agents and the backend systems they run on, from WhatsApp ordering to Kubernetes diagnostics.
 
-## Links
+BS Information Technology, Bahria University Islamabad · 2023 – Jan 2027
 
-GitHub: https://github.com/Hassnain2003
-LinkedIn: https://linkedin.com/in/hassnainzaidi
-Email: abbashussnain818@gmail.com
-Resume: /resume
+## Contact
 
-## Projects (in the order given)
+- github — https://github.com/Hassnain2003
+- linkedin — https://linkedin.com/in/hassnainzaidi
+- email — abbashussnain818@gmail.com
+- resume — /resume
+- pdf — /Hassnain-Abbas-Resume.pdf
+- call — https://cal.com/mohammad-hassnain-abbas-jckt0j/30min
+
+## Projects
 
 ### AgentDine
-Multi-agent restaurant ordering platform. Private repository (commercial product in development).
-4-agent LangGraph system (Waiter, Kitchen, Manager, Feedback), trilingual ordering (Roman Urdu, Urdu script, English) with Llama 3.3 70B via Groq, atomic real-time inventory validation on PostgreSQL, HMAC-verified Redis-deduplicated WhatsApp webhook, Prophet demand forecasting, pytest suite, Docker deployment.
-Final Year Project at Bahria University, team of 2.
-Repo: private (commercial product in development)
-Result: pending (unconfirmed)
+
+Public preview
+
+Two-person final-year project at Bahria University. Private source code.
+
+I co-built a restaurant platform that takes WhatsApp orders in English, Urdu and Roman Urdu, checks stock and sends confirmed orders to the kitchen.
+
+A signed webhook enters a PostgreSQL inbox. A background worker calls the AI waiter, applies deterministic kitchen checks and retries replies through an outbox. Staff handle payments, refunds and ingredient stock in a shared dashboard.
+
+697 backend tests passed locally, including PostgreSQL concurrency tests.
+
+FastAPI, LangGraph, PostgreSQL, Redis, Next.js
+
+https://agentdine.tech
 
 ### kube-triage
-https://github.com/Hassnain2003/kube-triage
-LangGraph agent with a read-only MCP server, RBAC-enforced read-only access, prompt-injection-safe tool-output handling, fault-injection eval harness.
-Result: Resource exhaustion (OOMKill) on payment-worker pod; fixed by increasing memory limit to 512Mi and adding circuit breaker. Full trace in docs/results.md.
 
-### OpenAI LLM Gateway
+Open source
+
+A read-only agent that investigates Kubernetes incidents, cites the evidence and suggests a fix without changing the cluster.
+
+The agent reads cluster state through an MCP server. RBAC blocks writes and secret access. A rule-based evaluation checks each diagnosis.
+
+29 of 30 diagnoses were correct and supported by evidence across six injected faults.
+
+Python, LangGraph, MCP, Kubernetes
+
+https://github.com/Hassnain2003/kube-triage
+
+/projects/kube-triage/replay
+
+### OpenAI-compatible LLM gateway
+
+Open source
+
+A FastAPI gateway that limits traffic per API key, streams model responses and cancels work when clients disconnect.
+
+22 tests with 88.85% coverage. GitHub Actions checks Docker builds, infrastructure definitions and a local Kubernetes deployment.
+
+All 8,393 overload rejections returned HTTP 503 with Retry-After. The queue stayed within four requests.
+
+FastAPI, SSE, Prometheus, Grafana, k6
+
 https://github.com/Hassnain2003/openai-llm-gateway
-Per-API-key token-bucket rate limiting, bounded queue with 429/503 + Retry-After, SSE streaming, timeouts, client-disconnect cancellation, structured logs, Prometheus/Grafana, 22 tests (88.85% coverage), CI (ruff, pytest, helm lint, kubeconform, terraform validate, Docker build, kind smoke test).
-Result: Throughput 1.2–1.4 req/s on CPU-only TinyLlama 1.1B (8 cores); gateway overhead stayed within noise; queue held at configured depth under overload.
 
 ### Algorithmic trading engine
-Live execution engine, central risk manager, replay and walk-forward harness with preregistered eligibility rules. No profit claims.
-Repo: to be published
+
+Demo
+
+Shared execution logic for demo trading and replay, with centralized risk checks and walk-forward evaluation.
+
+Demo only.
+
+Risk management, Replay
+
+https://github.com/Hassnain2003/trading-engine
 
 ### D&Z Cartique
-Live site: https://dz-cartique.web.app
-Repo: https://github.com/Hassnain2003/E-commerce-Website-live
-React, Firebase Auth, Firestore, role-protected admin dashboard, cash on delivery.
+
+Live
+
+A storefront with stock checks, cash-on-delivery checkout and real-time order tracking.
+
+Live storefront.
+
+React, Firebase
+
+https://dz-cartique.web.app
+
+https://github.com/Hassnain2003/E-commerce-Website-live
 
 ### QLSS
+
+Open source
+
+An appointment app for Bahria University with live queue positions, wait estimates and café seat booking.
+
+Token-based booking with role-specific staff views.
+
+Flutter, Firestore
+
 https://github.com/Hassnain2003/QLSS
-Queue-less appointment app for Bahria University, Flutter and Firebase Auth and Firestore: token-based booking, live queue position and estimated wait, café seat booking, role-based flows for advisors, department heads, and cafeteria staff.
 
 ## Experience
 
 ### Codroon
-Full-Stack Developer Intern, Aug–Oct 2025, remote. Figma to React, REST integration across 10+ modules, Node.js and PostgreSQL endpoints with auth and RBAC.
+
+Full-Stack Developer Intern · Aug – Oct 2025 · Remote
+
+Built authentication and role-based access endpoints with Node.js and PostgreSQL.
+
+Translated Figma designs into React interfaces and integrated REST APIs across 10+ modules.
 
 ### Delta Plus
-Software Developer (contract), Feb–May 2025. Digitized paper-based operations across 12 departments, cutting document retrieval time by 70% (attributed to employer, not verified by me). Firestore, Auth, Cloud Functions; MVP in 3 weeks.
+
+Software Developer · Contract · Feb – May 2025 · Rawalpindi
+
+Digitized paper workflows across 12 departments in three weeks using Firebase, Firestore and Cloud Functions.
+
+Delta Plus reported a 70% reduction in document retrieval time after rollout.
+
+## Skills
+
+AI systems — LangGraph, LangChain, MCP, Groq, LLM evaluation
+
+Backend — Python, FastAPI, Node.js, REST, WebSockets, SSE
+
+Infrastructure — Docker, Kubernetes, Helm, Terraform, GitHub Actions
+
+Data & observability — PostgreSQL, Redis, Firestore, Prometheus, Grafana
 
 ## Leadership
 
-Google Developer Student Club core team (2023–2024)
-YOTA competitive programming coordinator (2024–2025)
+YOTA · Competitive programming coordinator · 2024–2025
 
-## Skills (grouped lines)
-
-Languages: Python, JavaScript, TypeScript, C++, SQL, Bash
-AI and backend: FastAPI, LangGraph, LangChain, Groq, MCP, async Python
-Infrastructure: Docker, Kubernetes (kind), Helm, Terraform, GitHub Actions, Prometheus, Grafana
-Data: PostgreSQL, Redis, Firestore
-Frontend: React
+Google Developer Student Club · Core team · 2023–2024

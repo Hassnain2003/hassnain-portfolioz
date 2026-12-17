@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
 
-import { SYSTEM_PROMPT, validateSources, isPromptInjection, MAX_INPUT_LENGTH } from "@/lib/chat-grounding";
+import {
+  SYSTEM_PROMPT,
+  validateSources,
+  isPromptInjection,
+  MAX_INPUT_LENGTH,
+} from "@/lib/chat-grounding";
 
-const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
+const GEMINI_API_URL =
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
 // In-memory rate limiter: IP -> { count, resetTime }
 // Documented: 10 requests per minute per IP. Resets every 60 seconds.
@@ -26,7 +32,10 @@ function checkRateLimit(ip: string): { allowed: boolean; retryAfter?: number } {
   }
 
   if (entry.count >= 10) {
-    return { allowed: false, retryAfter: Math.ceil((entry.resetTime - now) / 1000) };
+    return {
+      allowed: false,
+      retryAfter: Math.ceil((entry.resetTime - now) / 1000),
+    };
   }
 
   entry.count++;
@@ -41,7 +50,7 @@ export async function POST(request: Request) {
   if (!apiKey) {
     return NextResponse.json(
       { error: "Chat service not configured" },
-      { status: 503 }
+      { status: 503 },
     );
   }
 
@@ -50,6 +59,9 @@ export async function POST(request: Request) {
   const allowedOrigins = [
     "https://hassnain-portfolioz.vercel.app",
     "http://localhost:3000",
+    process.env.VERCEL_URL
+      ? "https://" + process.env.VERCEL_URL
+      : "http://127.0.0.1:3200",
   ];
   if (!allowedOrigins.includes(origin)) {
     return NextResponse.json({ error: "Origin not allowed" }, { status: 403 });
@@ -61,19 +73,40 @@ export async function POST(request: Request) {
   if (!rateLimit.allowed) {
     return NextResponse.json(
       { error: "Rate limit exceeded", retryAfter: rateLimit.retryAfter },
-      { status: 429 }
+      { status: 429 },
     );
   }
 
   // 4. Parse and validate input
   let body: { message: string; history?: { role: string; content: string }[] };
   try {
-    body = (await request.json()) as { message: string; history?: { role: string; content: string }[] };
+    body = (await request.json()) as {
+      message: string;
+      history?: { role: string; content: string }[];
+    };
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const { message, history } = body;
+  const { message, history } = body ?? {};
+  if (
+    history !== undefined &&
+    (!Array.isArray(history) ||
+      history.length > 7 ||
+      history.some(
+        (m) =>
+          !m ||
+          !["user", "assistant"].includes(m.role) ||
+          typeof m.content !== "string" ||
+          m.content.length > 1800,
+      ) ||
+      history.at(-1)?.content !== message)
+  ) {
+    return NextResponse.json(
+      { error: "Invalid conversation" },
+      { status: 400 },
+    );
+  }
   if (!message || typeof message !== "string") {
     return NextResponse.json({ error: "Message is required" }, { status: 400 });
   }
@@ -81,7 +114,7 @@ export async function POST(request: Request) {
   if (message.length > MAX_INPUT_LENGTH) {
     return NextResponse.json(
       { error: `Message too long (max ${MAX_INPUT_LENGTH} characters)` },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -89,22 +122,24 @@ export async function POST(request: Request) {
   if (isPromptInjection(message)) {
     return NextResponse.json(
       { error: "I can't help with that." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
   // 6. Call Gemini API with history
   let geminiResponse: Response;
   try {
-    const contents = history && history.length > 0
-      ? history.map((m) => ({
-          role: m.role === "assistant" ? "model" : "user",
-          parts: [{ text: m.content }],
-        }))
-      : [{ parts: [{ text: message }] }];
+    const contents =
+      history && history.length > 0
+        ? history.map((m) => ({
+            role: m.role === "assistant" ? "model" : "user",
+            parts: [{ text: m.content }],
+          }))
+        : [{ parts: [{ text: message }] }];
 
     geminiResponse = await fetch(`${GEMINI_API_URL}?key=${apiKey}`, {
       method: "POST",
+      signal: AbortSignal.timeout(15000),
       headers: {
         "Content-Type": "application/json",
       },
@@ -115,6 +150,7 @@ export async function POST(request: Request) {
         contents,
         generationConfig: {
           temperature: 0.3,
+          responseMimeType: "application/json",
           maxOutputTokens: 250,
         },
       }),
@@ -122,15 +158,12 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json(
       { error: "Chat service unavailable" },
-      { status: 503 }
+      { status: 503 },
     );
   }
 
   if (!geminiResponse.ok) {
-    return NextResponse.json(
-      { error: "Chat service error" },
-      { status: 502 }
-    );
+    return NextResponse.json({ error: "Chat service error" }, { status: 502 });
   }
 
   const geminiData = await geminiResponse.json();
@@ -139,15 +172,22 @@ export async function POST(request: Request) {
   if (!content) {
     return NextResponse.json(
       { error: "No response from chat service" },
-      { status: 502 }
+      { status: 502 },
     );
   }
 
   // 7. Parse the JSON response from Gemini
-  let parsed: { answer: string; sources: string[]; confidence: "high" | "medium" | "low" };
+  let parsed: {
+    answer: string;
+    sources: string[];
+    confidence: "high" | "medium" | "low";
+  };
   try {
     // Gemini may wrap JSON in markdown code fences — strip them
-    const cleaned = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+    const cleaned = content
+      .replace(/```json\n?/g, "")
+      .replace(/```\n?/g, "")
+      .trim();
     parsed = JSON.parse(cleaned);
   } catch {
     // Gemini didn't return valid JSON — treat as unknown
@@ -159,21 +199,29 @@ export async function POST(request: Request) {
   }
 
   // 8. Validate sources against facts
-  parsed.sources = validateSources(parsed.sources ?? []);
+  if (
+    !parsed ||
+    typeof parsed.answer !== "string" ||
+    !Array.isArray(parsed.sources)
+  )
+    return NextResponse.json({ error: "Invalid reply" }, { status: 502 });
+  parsed.sources = validateSources(parsed.sources);
 
   // 9. Safety net only: truly ungrounded answers (no sources AND model did not
   // explicitly say "i don't know" / off-topic redirect) get replaced.
   // Valid grounded answers and off-topic redirects pass through untouched.
-  const isOffTopicRedirect = /can't check|can't (?:check|help with that)|i can tell you about/i.test(
-    parsed.answer
-  );
+  const isOffTopicRedirect =
+    /can't check|can't (?:check|help with that)|i can tell you about/i.test(
+      parsed.answer,
+    );
   const saysDontKnow = /i don't know/i.test(parsed.answer);
   if (
     (!parsed.sources || parsed.sources.length === 0) &&
     !saysDontKnow &&
     !isOffTopicRedirect
   ) {
-    parsed.answer = "I don't know, please email me at abbashussnain818@gmail.com";
+    parsed.answer =
+      "I don't know, please email me at abbashussnain818@gmail.com";
   }
 
   return NextResponse.json(parsed);

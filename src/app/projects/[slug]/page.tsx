@@ -1,115 +1,102 @@
+import Link from "next/link";
+import { studies } from "@/data/case-studies";
+import { facts } from "@/data/facts";
 import { notFound } from "next/navigation";
-import { caseStudies } from "@/data/case-studies";
-
-export default async function CaseStudyPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+import { ArrowLeft, ArrowUpRight, ArrowRight } from "lucide-react";
+import { Evidence } from "@/components/evidence";
+import { OrderFlow } from "@/components/order-flow";
+type Props = { params: Promise<{ slug: string }> };
+export const generateStaticParams = () =>
+  Object.keys(studies).map((slug) => ({ slug }));
+export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const study = caseStudies[slug];
-
-  if (!study) {
-    notFound();
-  }
-
-  return (
-    <article className="mx-auto max-w-4xl px-6 py-12 print-break">
-      <header className="mb-10">
-        <h1 className="text-4xl font-mono font-bold tracking-tight text-foreground sm:text-6xl">
-          {study.name}
-        </h1>
-        <p className="mt-4 text-xl font-mono text-muted">{study.problem}</p>
-      </header>
-
-      <section className="mb-10">
-        <h2 className="font-mono font-semibold text-foreground text-xl mb-4">Architecture</h2>
-        <div className="border border-solid border-border rounded-lg p-6 bg-panel">
-          <p className="text-sm font-mono text-muted leading-relaxed">
-            {study.architecture}
-          </p>
-        </div>
-      </section>
-
-      <section className="mb-10">
-        <h2 className="font-mono font-semibold text-foreground text-xl mb-4">Key design decisions</h2>
-        <ul className="list-disc list-inside space-y-2 text-sm font-mono text-muted">
-          {study.decisions.map((d) => (
-            <li key={d}>{d}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="mb-10">
-        <h2 className="font-mono font-semibold text-foreground text-xl mb-4">What went wrong</h2>
-        <p className="text-sm font-mono text-muted leading-relaxed">
-          {study.wentWrong}
+  const p = facts.projects.find((p) => p.slug === slug);
+  return {
+    title: p?.name ?? "Portfolio",
+    description: p?.description,
+    alternates: { canonical: "/projects/" + slug },
+  };
+}
+export default async function Case({ params }: Props) {
+  const { slug } = await params;
+  if (slug === "this-site")
+    return (
+      <article className="shell article">
+        <Link className="textlink" href="/">
+          ← Portfolio
+        </Link>
+        <h1>Building this portfolio</h1>
+        <p>
+          I replaced a WebGL project browser with server-rendered HTML so every
+          case study opens even with JavaScript disabled. The order walkthrough
+          uses SVG. The Kubernetes explorer shows the same 30 runs as the
+          evaluation matrix.
         </p>
-      </section>
-
-      <section className="mb-10">
-        <h2 className="font-mono font-semibold text-foreground text-xl mb-4">Result</h2>
-        <div className={`flex items-baseline gap-2 p-4 rounded border border-solid ${
-          study.resultConfirmed
-            ? "border-border/60 bg-panel/50 text-foreground"
-            : "border-accent/30 bg-accent/5 text-accent"
-        }`}>
-          <span className="font-mono text-sm font-semibold">
-            {study.resultConfirmed ? "Result:" : "Result: pending ·"}
-          </span>
-          <span className="font-mono text-sm">{study.result}</span>
+        <a
+          className="textlink"
+          href={facts.links.github + "/hassnain-portfolio"}
+        >
+          View source <ArrowUpRight />
+        </a>
+      </article>
+    );
+  const study = studies[slug],
+    project = facts.projects.slice(0, 3).find((p) => p.slug === slug);
+  if (!project || !study) notFound();
+  const next =
+    facts.projects[(facts.projects.findIndex((p) => p.slug === slug) + 1) % 3];
+  return (
+    <article className="shell article">
+      <Link href="/#projects" className="textlink">
+        <ArrowLeft />
+        Selected work
+      </Link>
+      <h1>{project.name}</h1>
+      <p className="lead">{project.description}</p>
+      {"context" in project && <small>{project.context}</small>}
+      <div className="buttons">
+        <a className="btn primary" href={project.live || project.repo}>
+          {project.live ? "Public preview" : "Source code"}
+          <ArrowUpRight />
+        </a>
+        {project.demo && (
+          <a href={project.demo} className="btn">
+            Explore 30 runs <ArrowRight />
+          </a>
+        )}
+        {study.source && (
+          <a href={study.source} className="textlink">
+            Results <ArrowUpRight />
+          </a>
+        )}
+      </div>
+      <Evidence slug={slug} />
+      <h2>{study.question}</h2>
+      <p>{study.problem}</p>
+      {slug === "agentdine" ? (
+        <OrderFlow />
+      ) : (
+        <div className="pipeline">
+          {(slug === "kube-triage"
+            ? ["LangGraph", "Read-only MCP", "Kubernetes", "Diagnosis"]
+            : ["API key", "Rate limit", "Queue", "Inference", "SSE"]
+          ).map((label) => (
+            <span key={label}>{label}</span>
+          ))}
         </div>
-      </section>
-
-      <section className="mb-10">
-        <h2 className="font-mono font-semibold text-foreground text-xl mb-4">Links</h2>
-        <div className="flex flex-wrap gap-3">
-          {study.links.code && (
-            <a
-              href={study.links.code}
-              className="flex items-center gap-2 rounded-full border border-solid border-current px-3 py-1 text-xs font-mono text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Code
-            </a>
-          )}
-          {study.links.live && (
-            <a
-              href={study.links.live}
-              className="flex items-center gap-2 rounded-full border border-solid border-current px-3 py-1 text-xs font-mono text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Live
-            </a>
-          )}
-          {study.links.demo && (
-            <a
-              href={study.links.demo}
-              className="flex items-center gap-2 rounded-full border border-solid border-current px-3 py-1 text-xs font-mono text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Demo
-            </a>
-          )}
-          {study.links.results && (
-            <a
-              href={study.links.results}
-              className="flex items-center gap-2 rounded-full border border-solid border-current px-3 py-1 text-xs font-mono text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Results
-            </a>
-          )}
-        </div>
-      </section>
+      )}
+      {study.decisions.map(([label, text]) => (
+        <section key={label}>
+          <h3>{label}</h3>
+          <p>{text}</p>
+        </section>
+      ))}
+      <h2>What the tests showed</h2>
+      <strong className="highlight">{project.result}</strong>
+      <p>{study.lesson}</p>
+      <a className="textlink next" href={"/projects/" + next.slug}>
+        Next project · {next.name} <ArrowRight />
+      </a>
     </article>
   );
 }
-
-export const generateStaticParams = () => {
-  return Object.keys(caseStudies).map((slug) => ({ slug }));
-};

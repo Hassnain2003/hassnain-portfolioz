@@ -47,7 +47,9 @@ if (hits.length) {
 }
 
 if (STRICT && hits.length) {
-  console.error("TODO guard: strict mode failed — resolve all TODOs before production build.");
+  console.error(
+    "TODO guard: strict mode failed — resolve all TODOs before production build.",
+  );
   process.exit(1);
 }
 process.exit(0);

@@ -1,73 +1,31 @@
-# Results — Hassnain Abbas
-
-Single source of truth for measured project outcomes. Every number here
-traces to a repository, test, trace, or Lighthouse report. Nothing is
-invented.
-
-## kube-triage
-
-**Root cause category:** resource-exhaustion (OOMKill on payment-worker pod)
-
-**What was measured:**
-- Payment-worker pod exceeded 256Mi memory limit, triggering OOMKill
-- CrashLoopBackOff cycle from batch reprocessing on restart
-- API gateway returned 502s as upstream latency increased
-- Fix: increased memory limit to 512Mi, added circuit breaker to skip batch reprocessing
-- Verified via kubectl logs, kubectl describe pod, and kubectl top pod
-- Replay available at: /projects/kube-triage/replay/sample-001/0
-
-**Trace metrics:**
-- Agent steps: 5 (kubectl get pods, kubectl logs, kubectl describe pod, kubectl top pod, kubectl patch deployment)
-- Wall clock: 48 seconds
-- Tokens: 1,847
-- Tool calls: 5
-
-**Source:** https://github.com/Hassnain2003/kube-triage
-
-## OpenAI LLM Gateway
-
-**Throughput:** 1.2–1.4 req/s on CPU-only TinyLlama 1.1B (8 cores)
-**Bottleneck:** Model inference, not the gateway
-**Gateway overhead:** within run-to-run noise
-**Queue:** held at configured depth under overload
-**Test coverage:** 22 tests (88.85%)
-**Source:** https://github.com/Hassnain2003/openai-llm-gateway
+# Project evidence
 
 ## AgentDine
 
-**Status:** Private repository (commercial product in development)
-**Result:** pending (unconfirmed)
-**System:** 4-agent LangGraph (Waiter, Kitchen, Manager, Feedback)
-**Model:** Llama 3.3 70B via Groq
-**Trilingual:** Roman Urdu, Urdu script, English
-**Source:** Not public (commercial product)
+The public [product preview](https://agentdine.tech) supplies the labeled sample kitchen screen used in `public/agentdine.png`. The conversation and the order walkthrough are illustrations. Neither creates a real order.
 
-## D&Z Cartique
+The two-person project’s December 2026 résumé records 697 passing local backend tests, including PostgreSQL concurrency checks, and a delivery test with 100 signed events and 100 duplicates. These are project test results. The portfolio suite does not rerun the private backend.
 
-**Status:** Live
-**Live site:** https://dz-cartique.web.app
-**Stack:** React, Firebase Auth, Firestore, role-protected admin dashboard, cash on delivery
-**Source:** https://github.com/Hassnain2003/E-commerce-Website-live
+## kube-triage
 
-## QLSS
+[Published results](https://github.com/Hassnain2003/kube-triage/blob/main/docs/results.md) · November 9, 2026 · commit `21cf659d4ed51175f3a293245c204edfda6b1555` · kind v0.30.0 · gpt-oss-120b.
 
-**Status:** Public
-**Repo:** https://github.com/Hassnain2003/QLSS
-**Result:** Live queue position and estimated wait
-**Stack:** Flutter, Firebase Auth, Firestore
-**Source:** https://github.com/Hassnain2003/QLSS
+The 30 records in `src/data/evaluations.json` retain fault, attempt number, prediction, correctness, tool count, tokens, wall time, retries and stop reason from the original evaluation output. Machine identifiers and free-form errors are omitted. The second crash-loop attempt failed schema validation. The other 29 diagnoses matched with evidence. The explorer does not claim to reproduce individual commands.
 
-## Algorithmic trading engine
+## OpenAI-compatible LLM gateway
 
-**Status:** Planned
-**Result:** No profit claims
-**System:** Live execution engine, central risk manager, replay and walk-forward harness
-**Source:** Repository to be published
+[Benchmark tables](https://github.com/Hassnain2003/openai-llm-gateway#readme) · TinyLlama 1.1B on eight CPU cores · fixed prompts and 64 output tokens.
 
-## This site
+| Virtual users | Throughput range in requests per second |
+| --- | --- |
+| 1 | 0.483–0.600 |
+| 2 | 0.550–0.600 |
+| 4 | 0.933–1.167 |
+| 8 | 1.083–1.167 |
+| 16 | 1.167–1.383 |
 
-**Lighthouse mobile:** 91/100 performance, 100/100 accessibility, 100/100 best practices, 100/100 SEO
-**Lighthouse desktop:** 100/100 across all categories
-**Bundle size:** 305 KB gzipped (within 450 KB budget)
-**Build:** Next.js 15 App Router, static HTML hero, self-hosted fonts
-**Source:** https://github.com/Hassnain2003/hassnain-portfolio
+Each bar displays the upper end of its labeled range. A separate overload test recorded 21 HTTP 200 responses and 8,393 HTTP 503 responses, each rejection with Retry-After. Maximum queue depth was four.
+
+## Experience
+
+Delta Plus attributed a 70% reduction in document retrieval time to the rollout. The portfolio preserves that attribution.

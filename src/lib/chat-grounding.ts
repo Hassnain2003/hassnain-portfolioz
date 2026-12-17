@@ -25,39 +25,39 @@ Email: ${facts.links.email}
 Resume: ${facts.links.resume ?? "/resume"}
 
 ## Projects
-${facts.projects.map((p) => `
+${facts.projects
+  .map(
+    (p) => `
 ### ${p.name}
 ${p.description}
 Repo: ${p.repo ?? "not published"}
 Live: ${p.live ?? "none"}
 Demo: ${p.demo ?? "none"}
 Status: ${p.status}
-Result: ${p.result} (confirmed: ${p.resultConfirmed})
+Result: ${p.result}
+${"detail" in p ? p.detail : ""}
 ${(p as { context?: string }).context ?? ""}
-`).join("\n")}
+`,
+  )
+  .join("\n")}
 
 ## Experience
-${facts.experience.map((e) => `
+${facts.experience
+  .map(
+    (e) => `
 ### ${e.employer} — ${e.role}
 ${e.period}, ${e.location || "remote"}
 ${e.description.map((d) => `- ${String(d)}`).join("\n")}
 Tech: ${(e as { tech?: readonly string[] }).tech?.join(", ") ?? "N/A"}
-`).join("\n")}
+`,
+  )
+  .join("\n")}
 
 ## Leadership
 ${facts.leadership.map((l) => `- ${l.role} at ${l.organization} (${l.period})`).join("\n")}
 
 ## Skills
 ${facts.skills.map((s) => `${s.area}: ${s.items.join(", ")}`).join("\n")}
-`.trim();
-
-const talkingPoints = `
-TALKING POINTS:
-- Strongest project: AgentDine — final year project, 4-agent LangGraph multi-agent system for restaurant ordering with trilingual WhatsApp support (Roman Urdu, Urdu script, English), atomic real-time inventory validation on PostgreSQL, HMAC-verified Redis-deduplicated webhooks, Prophet demand forecasting. Team of 2 at Bahria University, private repo (commercial product in development).
-- Also very strong: kube-triage — read-only Kubernetes diagnostic agent with MCP server, RBAC enforcement, prompt-injection-safe tool handling, and fault-injection eval harness that got 29 of 30 injected faults right.
-- Availability: He is available for full-time roles from 4 January 2027, looking for AI & Backend Engineer roles (LLM agent / infrastructure engineering). If asked "is he available for hire?" answer yes with that date and role, sources ["Availability"].
-- Why hire him: He builds LLM agents and the infrastructure they run on — LangGraph, MCP, rate-limited gateways, Kubernetes. Final-year BS IT student at Bahria University Islamabad, graduating January 2027. He has shipped full-stack internships (Codroon, Delta Plus) and community leadership (Google Developer Student Club core team).
-- How to contact: Email abbashussnain818@gmail.com, GitHub https://github.com/Hassnain2003, LinkedIn https://linkedin.com/in/hassnainzaidi, resume at hassnain-portfolioz.vercel.app/resume
 `.trim();
 
 export const SYSTEM_PROMPT = `You are Hassnain Abbas's AI assistant on his portfolio site. You speak in third person and answer in a friendly, concise way (2-4 sentences by default, no walls of text).
@@ -85,7 +85,7 @@ VOICE: Friendly, expert, concise. Third person ("Hassnain...", "He..."). Numbers
 FACTS:
 ${factsText}
 
-${talkingPoints}
+
 
 Respond in JSON with this shape:
 {
@@ -96,15 +96,33 @@ Respond in JSON with this shape:
 
 export function validateSources(sources: string[]): string[] {
   const validSections = [
-    "Identity", "Availability", "Links", "Projects", "Experience", "Leadership", "Skills",
-    "AgentDine", "kube-triage", "OpenAI LLM Gateway", "Algorithmic trading engine",
-    "D&Z Cartique", "QLSS", "Codroon", "Delta Plus",
-    "Google Developer Student Club", "YOTA",
-    "Languages", "AI and backend", "Infrastructure", "Data", "Frontend",
-    facts.links.github, facts.links.linkedin,
-    ...facts.projects
-      .map((p) => p.repo ?? "")
-      .filter((u) => u.length > 0),
+    "Identity",
+    "Availability",
+    "Links",
+    "Projects",
+    "Experience",
+    "Leadership",
+    "Skills",
+    "AgentDine",
+    "kube-triage",
+    "OpenAI-compatible LLM gateway",
+    "Algorithmic trading engine",
+    "D&Z Cartique",
+    "QLSS",
+    "Codroon",
+    "Delta Plus",
+    "Google Developer Student Club",
+    "YOTA",
+    "Languages",
+    "AI and backend",
+    "Infrastructure",
+    "Data",
+    "Frontend",
+    facts.links.github,
+    facts.links.linkedin,
+    ...facts.skills.map((s) => s.area),
+    ...facts.projects.map((p) => p.name),
+    ...facts.projects.map((p) => p.repo ?? "").filter((u) => u.length > 0),
   ];
   return sources.filter((s) => validSections.includes(s));
 }

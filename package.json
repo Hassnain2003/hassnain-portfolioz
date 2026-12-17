@@ -6,28 +6,24 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "postbuild": "npm run guard:todos && npm run check:bundle-size && npm run gen:telemetry && npm run guard:sample-trace",
+    "postbuild": "node scripts/sync-facts.mjs --check && npm run guard:todos && npm run guard:sample-trace && npm run check:bundle-size",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint src tests --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "guard:todos": "node scripts/guard-todos.mjs",
+    "guard:todos": "node scripts/guard-todos.mjs --strict",
     "guard:todos:strict": "node scripts/guard-todos.mjs --strict",
     "check:links": "node scripts/check-links.mjs",
     "check:bundle-size": "node scripts/check-bundle-size.mjs",
     "guard:sample-trace": "node scripts/guard-sample-trace.mjs",
-    "gen:telemetry": "node scripts/gen-telemetry.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "facts:sync": "node scripts/sync-facts.mjs"
   },
   "dependencies": {
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
-    "framer-motion": "^14.12.0",
     "lucide-react": "^0.454.0",
     "next": "15.5.29",
     "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "three": "^0.187.0"
+    "react-dom": "18.3.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",

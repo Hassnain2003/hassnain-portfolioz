@@ -1,84 +1,43 @@
 name: CI
-
 on:
   push:
-    branches: ["main", "phase/*"]
+    branches: [main, 'redesign/**', 'phase/**']
   pull_request:
-    branches: ["main", "phase/*"]
-
+    branches: [main]
 permissions:
   contents: read
-
 concurrency:
-  group: ci-${{ github.head_ref || github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   ci:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Unit tests
-        run: npm test
-
-      - name: Build (includes TODO guard and 150 KB bundle-size guard)
-        run: npm run build
-
-      - name: Link checker
-        run: npm run check:links
-
-      - name: Install Chrome for Lighthouse
-        uses: browser-actions/setup-chrome@v2
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
-
-      - name: Start preview server
-        run: npm run start > /tmp/next.log 2>&1 &
-        shell: bash
-
-      - name: Wait for server
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run check:links
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Measure production pages
         run: |
-          for i in $(seq 1 30); do
-            curl -sf http://localhost:3000 >/dev/null && exit 0
-            sleep 1
-          done
-          echo "Server did not become ready" >&2
-          cat /tmp/next.log >&2 || true
-          exit 1
-        shell: bash
-
-      - name: E2E smoke tests
-        run: npx playwright test
-
-      - name: Lighthouse desktop
-        run: npx lighthouse http://localhost:3000 --preset=desktop --output=json --output-path=lighthouse.desktop.json --quiet --chrome-flags="--headless --no-sandbox --disable-gpu"
-
-      - name: Lighthouse mobile
-        run: npx lighthouse http://localhost:3000 --preset=mobile --output=json --output-path=lighthouse.mobile.json --quiet --chrome-flags="--headless --no-sandbox --disable-gpu"
-
-      - name: Upload Lighthouse reports
+          npm run start -- --port 3300 > /tmp/next.log 2>&1 &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://localhost:3300/ > /dev/null
+          npx --yes lighthouse@13 http://localhost:3300/ --output=json --output-path=lighthouse.mobile.json --quiet --chrome-flags="--headless --no-sandbox"
+          npx --yes lighthouse@13 http://localhost:3300/ --preset=desktop --output=json --output-path=lighthouse.desktop.json --quiet --chrome-flags="--headless --no-sandbox"
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: lighthouse-reports
-          path: lighthouse.*.json
+          name: browser-reports
+          path: |
+            lighthouse.*.json
+            test-results/
           retention-days: 7

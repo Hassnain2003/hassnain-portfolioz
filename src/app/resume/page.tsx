@@ -1,159 +1,69 @@
+import { site } from "@/data/site";
 import { facts } from "@/data/facts";
-
+import { Download } from "lucide-react";
 export const metadata = {
-  title: "Resume · Hassnain Abbas",
-  description: "Resume of Hassnain Abbas — AI & Backend Engineer.",
+  title: "Résumé",
+  alternates: { canonical: "/resume" },
 };
-
 export default function Resume() {
+  const { links } = facts;
   return (
-    <div className="min-h-screen bg-[#050505] text-foreground p-6 md:p-10 font-inter print-hidden">
-      <div className="max-w-4xl mx-auto border border-solid border-border p-8 print-break">
-        <header className="mb-8 text-center">
-          <h1 className="font-inter font-bold text-4xl md:text-5xl tracking-tight">
-            {facts.name}
-          </h1>
-          <p className="mt-2 text-lg text-muted">
-            {facts.role}
-          </p>
-          <p className="mt-1 text-sm text-muted">
-            {facts.location} ·{" "}
-            <a
-              href={`mailto:${facts.links.email}`}
-              className="underline underline-offset-4 hover:text-accent transition-colors"
-            >
-              {facts.links.email}
-            </a>
-          </p>
-          <div className="mt-4 flex justify-center gap-4 text-sm">
-            <a
-              href={facts.links.github}
-              className="underline underline-offset-4 hover:text-accent transition-colors"
-            >
-              GitHub
-            </a>
-            <a
-              href={facts.links.linkedin}
-              className="underline underline-offset-4 hover:text-accent transition-colors"
-            >
-              LinkedIn
-            </a>
-          </div>
-        </header>
-
-        <section className="mb-8 border-b border-solid border-border pb-4">
-          <h2 className="font-inter font-bold text-xl mb-3 uppercase tracking-wider text-accent">
-            Profile
-          </h2>
-          <p className="text-sm text-muted leading-relaxed">
-            Final-year BS Information Technology student at Bahria University
-            Islamabad, graduating January 2027. Builds AI agents and backend
-            infrastructure — LangGraph, MCP, LangChain, Groq, PostgreSQL,
-            Redis, Docker, Kubernetes, Terraform. Available full-time from
-            January 2027.
-          </p>
-        </section>
-
-        <section className="mb-8 border-b border-solid border-border pb-4">
-          <h2 className="font-inter font-bold text-xl mb-3 uppercase tracking-wider text-accent">
-            Experience
-          </h2>
-          {facts.experience.map((exp) => (
-            <article key={exp.employer} className="mb-6">
-              <h3 className="font-inter font-semibold text-lg mb-1">
-                {exp.role}
-              </h3>
-              <p className="text-sm font-inter text-muted mb-2">
-                {exp.employer} · {exp.period}
-                {exp.location && ` · ${exp.location}`}
-              </p>
-              <ul className="list-disc list-inside space-y-1 text-sm text-muted">
-                {exp.description.map((d) => (
-                  <li key={d}>{d}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </section>
-
-        <section className="mb-8 border-b border-solid border-border pb-4">
-          <h2 className="font-inter font-bold text-xl mb-3 uppercase tracking-wider text-accent">
-            Projects
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {facts.projects.map((project) => (
-              <div key={project.name} className="border border-solid border-border rounded-lg p-4 bg-panel">
-                <h4 className="font-inter font-semibold text-sm mb-2">
-                  {project.name}
-                </h4>
-                <p className="text-sm text-muted mb-2 leading-relaxed">
-                  {project.description}
-                </p>
-                <p className="text-xs font-inter text-muted uppercase tracking-wider">
-                  Status: {project.status}
-                </p>
-                {project.repo && (
-                  <p className="mt-2 text-xs font-inter text-muted">
-                    Repo:{" "}
-                    <a
-                      href={project.repo}
-                      className="underline underline-offset-2 hover:text-accent transition-colors"
-                    >
-                      {project.repo}
-                    </a>
-                  </p>
-                )}
-                {project.live && (
-                  <p className="mt-1 text-xs font-inter text-muted">
-                    Live:{" "}
-                    <a
-                      href={project.live}
-                      className="underline underline-offset-2 hover:text-accent transition-colors"
-                    >
-                      {project.live}
-                    </a>
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mb-8 border-b border-solid border-border pb-4">
-          <h2 className="font-inter font-bold text-xl mb-3 uppercase tracking-wider text-accent">
-            Skills
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {facts.skills.map((group) => (
-              <div key={group.area}>
-                <h4 className="font-inter font-semibold text-sm mb-2 uppercase tracking-wider text-accent">
-                  {group.area}
-                </h4>
-                <p className="text-sm text-muted leading-relaxed">
-                  {group.items.join(", ")}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mb-8">
-          <h2 className="font-inter font-bold text-xl mb-3 uppercase tracking-wider text-accent">
-            Leadership
-          </h2>
-          <ul className="list-disc list-inside space-y-2 text-sm text-muted">
-            {facts.leadership.map((l) => (
-              <li key={l.organization}>
-                {l.role} at {l.organization} ({l.period})
-              </li>
+    <article className="shell cv">
+      <a className="btn primary" href={links.pdf} download>
+        <Download />
+        Download PDF
+      </a>
+      <h1>Mohammad {facts.name}</h1>
+      <strong>{facts.role}</strong>
+      <div className="meta">
+        {facts.location} · <a href={"mailto:" + links.email}>{links.email}</a> ·{" "}
+        <a href={links.github}>GitHub</a> ·{" "}
+        <a href={links.linkedin}>LinkedIn</a> · <a href={site.url}>Portfolio</a>
+      </div>
+      <h2>Education</h2>
+      <p>{facts.education}</p>
+      <h2>Experience</h2>
+      {facts.experience.map((e) => (
+        <section key={e.employer}>
+          <h3>
+            {e.employer} · {e.role} <span>{e.period}</span>
+          </h3>
+          <ul>
+            {e.description.map((d) => (
+              <li key={d}>{d}</li>
             ))}
           </ul>
         </section>
-
-        <footer className="mt-8 pt-4 border-t border-solid border-border text-center text-xs text-muted uppercase tracking-wider">
-          Generated from facts.md · portfolio · {facts.location}
-        </footer>
-      </div>
-    </div>
+      ))}
+      <h2>Selected projects</h2>
+      {facts.projects.slice(0, 3).map((p) => (
+        <section key={p.slug}>
+          <h3>
+            <a href={p.live || p.repo}>{p.name} ↗</a>{" "}
+            <span>{p.tags.join(" · ")}</span>
+          </h3>
+          <ul>
+            <li>
+              {p.description} {"context" in p && p.context}
+            </li>
+            <li>{"detail" in p && p.detail}</li>
+            <li>{p.result}</li>
+          </ul>
+        </section>
+      ))}
+      <h2>Technical skills</h2>
+      {facts.skills.map((g) => (
+        <p key={g.area}>
+          <b>{g.area} · </b>
+          {g.items.join(", ")}
+        </p>
+      ))}
+      <h2>Leadership</h2>
+      {facts.leadership.map((l) => (
+        <p key={l.organization}>
+          {l.organization} · {l.role} · {l.period}
+        </p>
+      ))}
+    </article>
   );
 }

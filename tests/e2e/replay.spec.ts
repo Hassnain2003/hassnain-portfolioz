@@ -1,34 +1,17 @@
-import { chromium, test, expect } from "@playwright/test";
-
-const BASE = "http://127.0.0.1:3000";
-const SKIP_BOOT = "?__skip_boot=true";
-
-test("replay listing page shows no traces available", async () => {
-  const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
-  const page = await browser.newPage();
-  try {
-    await page.goto(`${BASE}/projects/kube-triage/replay${SKIP_BOOT}`, { timeout: 15000, waitUntil: "domcontentloaded" });
-    await page.waitForLoadState("networkidle");
-
-    await expect(page.locator("h1")).toContainText("Break-It Replay");
-    await expect(page.getByText("No traces available")).toBeVisible();
-  } finally {
-    await page.close();
-    await browser.close();
-  }
+import { test, expect } from "@playwright/test";
+test("open and share the failed run from the case study", async ({ page }) => {
+  await page.goto("/projects/kube-triage");
+  await page.getByText("Explore 30 runs").click();
+  await page.getByRole("link", { name: /Run 2/ }).click();
+  await page.reload();
+  await expect(page.getByText("invalid_schema")).toBeVisible();
+  await page.getByText("Out of memory", { exact: true }).click();
+  await expect(page.getByText(/Correct diagnosis/)).toBeVisible();
 });
-
-test("replay page returns 404 for missing trace", async () => {
-  const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
-  const page = await browser.newPage();
-  try {
-    await page.goto(`${BASE}/projects/kube-triage/replay/sample-001/0${SKIP_BOOT}`, { timeout: 15000, waitUntil: "domcontentloaded" });
-    await page.waitForLoadState("networkidle");
-
-    await expect(page.locator("h1")).toContainText("404");
-    await expect(page.getByText(/SYSTEM NOT FOUND/)).toBeVisible();
-  } finally {
-    await page.close();
-    await browser.close();
+test("unpublished and invalid runs return 404", async ({ request }) => {
+  for (const suffix of ["sample-001/0", "oomkilled/5", "oomkilled/1a"]) {
+    expect(
+      (await request.get("/projects/kube-triage/replay/" + suffix)).status(),
+    ).toBe(404);
   }
 });

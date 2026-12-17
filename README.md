@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hassnain Abbas · Engineering portfolio
 
-## Getting Started
+[Portfolio](https://hassnain-portfolioz.vercel.app/) · [Résumé](https://hassnain-portfolioz.vercel.app/resume) · [Kubernetes evaluation](https://hassnain-portfolioz.vercel.app/projects/kube-triage/replay)
 
-First, run the development server:
+A Next.js 15 App Router portfolio for my work on restaurant operations, Kubernetes diagnostics and inference infrastructure. Built with React, TypeScript and Tailwind CSS. Inter and JetBrains Mono are served locally under their included licenses.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Local development
+
+Use Node 22 and npm. Install dependencies with `npm ci` and run `npm run dev`. The portfolio and the recorded runs work without credentials. Only the optional server-side chat endpoint needs `GEMINI_API_KEY`. Keep it out of version control.
+
+## Content
+
+- Edit `src/data/facts.ts` and run `npm run facts:sync` to regenerate `src/data/facts.md`. The homepage, printable résumé and assistant use the typed facts.
+- Edit `src/data/case-studies.ts` for the long-form project notes. Data and screenshots are described in [the evidence notes](docs/results.md).
+- The order walkthrough is illustrative. The Kubernetes explorer reads recorded evaluations from `src/data/evaluations.json`. A URL ending in `/crashloop_bad_config/1` points to the second run, using a zero-based index.
+- After changing résumé content, print `/resume` from Chrome at A4 size with headers and footers off. Replace `public/Hassnain-Abbas-Resume.pdf` and verify pagination, links and personal details.
+
+## Verification
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run check:links
+npm run test:e2e
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The build checks facts synchronization, unresolved markers, evaluation data and the compressed script budget using the built files. The link check walks static HTML and resolves internal routes, assets and anchors. Check external links separately.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Playwright starts a production server on port 3200 and uses installed Chrome locally or Chromium in CI. Set `PLAYWRIGHT_BASE_URL` to test a running server. CI uploads Lighthouse reports and failed browser traces. For deployment notes see [the release plan](docs/plan.md).

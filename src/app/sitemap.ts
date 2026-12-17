@@ -1,13 +1,11 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 import { site } from "@/data/site";
-
+import { studies } from "@/data/case-studies";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    {
-      url: site.url,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-  ];
+    "",
+    "/resume",
+    "/projects/kube-triage/replay",
+    ...Object.keys(studies).map((s) => "/projects/" + s),
+  ].map((path) => ({ url: site.url + path }));
 }

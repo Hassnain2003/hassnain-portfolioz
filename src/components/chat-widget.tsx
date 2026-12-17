@@ -9,7 +9,12 @@ type ChatMessage = {
   sources?: string[];
 };
 
-const SUGGESTIONS = ["Best project?", "Tech stack?", "Is he open to work?", "Why hire him?"];
+const SUGGESTIONS = [
+  "Best project?",
+  "Tech stack?",
+  "Is he open to work?",
+  "Why hire him?",
+];
 
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -21,13 +26,21 @@ export function ChatWidget() {
   const hasGreeted = useRef(false);
 
   const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesEndRef.current?.scrollIntoView({ block: "nearest" });
   }, []);
 
   useEffect(() => {
     scrollToBottom();
   }, [messages, scrollToBottom]);
 
+  useEffect(() => {
+    if (!open) return;
+    function close(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
   const toggleChat = useCallback(() => {
     setOpen((o) => !o);
     if (!open) {
@@ -36,7 +49,8 @@ export function ChatWidget() {
         setMessages([
           {
             role: "assistant",
-            content: "Hi, I'm Hassnain's assistant. Ask me about his projects, stack, or experience.",
+            content:
+              "Hi, I'm Hassnain's assistant. Ask me about his projects, stack, or experience.",
             sources: [],
           },
         ]);
@@ -47,7 +61,7 @@ export function ChatWidget() {
 
   const closeChat = useCallback(() => {
     setOpen(false);
-    setMessages([]);
+
     setError(false);
   }, []);
 
@@ -63,11 +77,13 @@ export function ChatWidget() {
       setError(false);
 
       try {
-        // Send last 8 messages as history for follow-up context
-        const history = newMessages.slice(-8).map((m) => ({
-          role: m.role,
-          content: m.content,
-        }));
+        const history = newMessages
+          .filter((_, i) => i > 0)
+          .slice(-7)
+          .map((m) => ({
+            role: m.role,
+            content: m.content,
+          }));
 
         const res = await fetch("/api/chat", {
           method: "POST",
@@ -83,17 +99,35 @@ export function ChatWidget() {
 
         const assistantMessage: ChatMessage = {
           role: "assistant",
-          content: data.answer ?? "I don't know, please email me at abbashussnain818@gmail.com",
+          content:
+            data.answer ??
+            "I don't know, please email me at abbashussnain818@gmail.com",
           sources: data.sources ?? [],
         };
         setMessages((prev) => [...prev, assistantMessage]);
       } catch {
-        setError(true);
+        const index = SUGGESTIONS.indexOf(text);
+        const replies = [
+          facts.projects[0].description + " " + facts.projects[0].result,
+          facts.skills.map((s) => s.items.join(", ")).join(". "),
+          "Hassnain is available " + facts.availability + ".",
+          facts.projects[1].result + " " + facts.experience[1].description[1],
+        ];
+        if (index >= 0) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "assistant",
+              content: replies[index],
+              sources: ["Portfolio facts"],
+            },
+          ]);
+        } else setError(true);
       } finally {
         setLoading(false);
       }
     },
-    [messages, loading]
+    [messages, loading],
   );
 
   const handleSubmit = useCallback(
@@ -101,14 +135,14 @@ export function ChatWidget() {
       e.preventDefault();
       sendMessage(input);
     },
-    [input, sendMessage]
+    [input, sendMessage],
   );
 
   const handleSuggestion = useCallback(
     (text: string) => {
       sendMessage(text);
     },
-    [sendMessage]
+    [sendMessage],
   );
 
   if (!open) {
@@ -116,11 +150,16 @@ export function ChatWidget() {
       <button
         id="chat-toggle"
         onClick={toggleChat}
-        className="fixed bottom-[calc(2rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-50 flex flex-col items-center justify-center gap-1 h-10 w-10 rounded-full border border-solid border-accent/50 bg-background/90 backdrop-blur px-3 text-xs font-mono text-accent transition-all hover:bg-accent/20 hover:text-accent hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="fixed bottom-[calc(.75rem+env(safe-area-inset-bottom))] right-[calc(.65rem+env(safe-area-inset-right))] z-50 flex flex-col items-center justify-center gap-1 h-10 w-10 rounded-full border border-solid border-accent/50 bg-background/90 backdrop-blur px-3 text-xs font-mono text-accent transition-all hover:bg-accent/20 hover:text-accent hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         aria-label="Open chat assistant"
         title="Chat with AI Assistant"
       >
-        <svg className="h-6 w-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg
+          className="h-6 w-6 mb-1"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -133,22 +172,34 @@ export function ChatWidget() {
   }
 
   return (
-    <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-50 w-[280px] sm:w-[340px] flex flex-col">
+    <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-50 w-[calc(100vw-2rem)] sm:w-[360px] flex flex-col">
       <div className="border border-solid border-border rounded-lg bg-background/95 backdrop-blur shadow-xl flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-4 py-3 border-b border-solid border-border/50 bg-panel/50">
-          <h3 className="font-mono font-semibold text-foreground">Ask my agent</h3>
+          <h3 className="font-mono font-semibold text-foreground">
+            Ask my agent
+          </h3>
           <button
             onClick={closeChat}
             className="h-8 w-8 rounded border border-solid border-current/30 flex items-center justify-center text-xs text-muted hover:text-accent transition-colors"
             aria-label="Close chat"
           >
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
 
-        <div className="p-4 max-h-96 overflow-y-auto space-y-4">
+        <div className="p-4 max-h-[min(46dvh,24rem)] overflow-y-auto space-y-4">
           <div className="space-y-3">
             {messages.map((msg, i) => (
               <div
@@ -166,13 +217,15 @@ export function ChatWidget() {
                 >
                   {msg.content}
                 </div>
-                {msg.role === "assistant" && msg.sources && msg.sources.length > 0 && (
-                  <div className="ml-1">
-                    <p className="text-[10px] font-mono text-muted uppercase tracking-tighter">
-                      Sources: {msg.sources.join(", ")}
-                    </p>
-                  </div>
-                )}
+                {msg.role === "assistant" &&
+                  msg.sources &&
+                  msg.sources.length > 0 && (
+                    <div className="ml-1">
+                      <p className="text-[10px] font-mono text-muted uppercase tracking-tighter">
+                        Sources: {msg.sources.join(", ")}
+                      </p>
+                    </div>
+                  )}
               </div>
             ))}
             {loading && (
@@ -184,7 +237,15 @@ export function ChatWidget() {
             {error && (
               <div className="p-3 rounded bg-accent/10 border border-solid border-accent/30 flex items-start gap-2">
                 <p className="text-xs font-sans text-accent">
-                  AI assistant unavailable. Please try again or email me at {facts.links.email}.
+                  The assistant is unavailable.{" "}
+                  <a className="underline" href={facts.links.resume}>
+                    View résumé
+                  </a>{" "}
+                  or{" "}
+                  <a className="underline" href={"mailto:" + facts.links.email}>
+                    email Hassnain
+                  </a>
+                  .
                 </p>
                 <button
                   onClick={() => setError(false)}
@@ -203,7 +264,7 @@ export function ChatWidget() {
                 <button
                   key={s}
                   onClick={() => handleSuggestion(s)}
-                  className="px-2 py-1 text-[10px] font-mono border border-accent/30 rounded-full text-accent/80 hover:text-accent hover:border-accent transition-colors"
+                  className="px-2 py-1 text-xs font-sans border border-accent/30 rounded-full text-accent/80 hover:text-accent hover:border-accent transition-colors"
                 >
                   {s}
                 </button>
@@ -214,15 +275,20 @@ export function ChatWidget() {
           <div ref={messagesEndRef} />
         </div>
 
-        <form onSubmit={handleSubmit} className="border-t border-solid border-border/50 p-3">
+        <form
+          onSubmit={handleSubmit}
+          className="border-t border-solid border-border/50 p-3"
+        >
           <div className="flex gap-2">
             <input
               type="text"
+              aria-label="Message"
+              maxLength={500}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about my projects, experience, or skills…"
               disabled={loading}
-              className="flex-1 px-3 py-2 text-sm font-sans text-foreground bg-transparent border-none outline-none placeholder:text-muted/60"
+              className="min-w-0 flex-1 px-3 py-2 text-sm font-sans text-foreground bg-transparent border-none outline-none placeholder:text-muted/60"
             />
             <button
               type="submit"
@@ -233,7 +299,7 @@ export function ChatWidget() {
             </button>
           </div>
           <p className="mt-2 text-[10px] font-mono text-muted">
-            Max 500 characters · 10 requests/minute
+            AI answers may contain mistakes · 500 characters
           </p>
         </form>
       </div>

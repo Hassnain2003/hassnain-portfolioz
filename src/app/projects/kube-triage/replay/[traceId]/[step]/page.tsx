@@ -1,32 +1,21 @@
+import { RunView } from "@/components/run-view";
+import runs from "@/data/evaluations.json";
 import { notFound } from "next/navigation";
-import { traceById } from "@/data/traces";
-import { ReplayPlayer } from "@/components/replay-player";
-
 export const metadata = {
-  title: "Break-It Replay",
+  title: "Kubernetes diagnosis run",
+  robots: { index: false },
 };
-
-export default async function ReplayPage({
+export const generateStaticParams = () =>
+  runs.map((r) => ({ traceId: r.fault, step: String(r.run - 1) }));
+export default async function Replay({
   params,
 }: {
   params: Promise<{ traceId: string; step: string }>;
 }) {
   const { traceId, step } = await params;
-  const stepIndex = parseInt(step, 10) || 0;
-
-  const trace = traceById(traceId);
-
-  if (!trace) {
-    notFound();
-  }
-
-  if (stepIndex < 0 || stepIndex >= trace.clusterTimeline.length) {
-    notFound();
-  }
-
-  return (
-    <article className="mx-auto max-w-6xl px-6 py-12 print-break">
-      <ReplayPlayer trace={trace} initialStep={stepIndex} />
-    </article>
+  const index = runs.findIndex(
+    (r) => r.fault === traceId && String(r.run - 1) === step,
   );
+  if (index < 0) notFound();
+  return <RunView index={index} />;
 }

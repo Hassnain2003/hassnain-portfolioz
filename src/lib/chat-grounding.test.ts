@@ -13,7 +13,7 @@ describe("chat grounding", () => {
     expect(SYSTEM_PROMPT).toContain("4 January 2027");
     expect(SYSTEM_PROMPT).toContain("kube-triage");
     expect(SYSTEM_PROMPT).toContain("AgentDine");
-    expect(SYSTEM_PROMPT).toContain("OpenAI LLM Gateway");
+    expect(SYSTEM_PROMPT).toContain("OpenAI-compatible LLM gateway");
     // Must not contain invented employer claims
     expect(SYSTEM_PROMPT).not.toContain("10 years of experience");
     expect(SYSTEM_PROMPT).not.toContain("Microsoft");

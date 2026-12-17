@@ -4,7 +4,7 @@ import { facts } from "@/data/facts";
 describe("facts", () => {
   it("exports the expected identity", () => {
     expect(facts.name).toBe("Hassnain Abbas");
-    expect(facts.role).toBe("AI & Backend Engineer building LLM agents and the infrastructure they run on.");
+    expect(facts.role).toBe("AI & Backend Engineer");
     expect(facts.availability).toBe("full-time from 4 January 2027");
   });
 
@@ -12,17 +12,17 @@ describe("facts", () => {
     expect(facts.projects.map((p) => p.name)).toEqual([
       "AgentDine",
       "kube-triage",
-      "OpenAI LLM Gateway",
+      "OpenAI-compatible LLM gateway",
       "Algorithmic trading engine",
       "D&Z Cartique",
       "QLSS",
     ]);
   });
 
-  it("marks unconfirmed results", () => {
-    expect(facts.projects[0].resultConfirmed).toBe(false);
-    expect(facts.projects[1].resultConfirmed).toBe(true);
-    expect(facts.projects[2].resultConfirmed).toBe(true);
+  it("links the public preview and measured runs", () => {
+    expect(facts.projects[0].live).toBe("https://agentdine.tech");
+    expect(facts.projects[1].demo).toBe("/projects/kube-triage/replay");
+    expect(facts.projects[2].result).toContain("8,393");
   });
 
   it("has resume link", () => {
