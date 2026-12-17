@@ -12,6 +12,7 @@ import {
   Box,
   Waypoints,
 } from "lucide-react";
+import { WorkReveal } from "@/components/work-reveal";
 import { OrderFlow } from "@/components/order-flow";
 import { Evidence } from "@/components/evidence";
 import { facts } from "@/data/facts";
@@ -56,6 +57,7 @@ function Title({ children, n }: { children: string; n: string }) {
 export default function Home() {
   return (
     <div className="shell">
+      <WorkReveal />
       <section className="hero">
         <div className="intro">
           <div className="availability">

@@ -56,7 +56,11 @@ export function OrderFlow() {
     setPlaying(!playing);
   }
   return (
-    <figure className="flow" aria-label="AgentDine order architecture">
+    <figure
+      data-started={step >= 0}
+      className="flow"
+      aria-label="AgentDine order architecture"
+    >
       <svg
         viewBox="0 0 510 405"
         role="img"
@@ -136,6 +140,7 @@ export function OrderFlow() {
           <g
             key={i}
             transform={"translate(255 " + (109 + i * 57) + ")"}
+            data-layer={i}
             className={step === i ? "illuminated" : "slab"}
           >
             <path
@@ -215,7 +220,7 @@ export function OrderFlow() {
           </g>
         ))}
         {labs.map(({ x, y, target }, i) => (
-          <g key={x} className={i === step ? "lit" : ""}>
+          <g key={x} data-layer={i} className={i === step ? "lit" : ""}>
             <path
               d={target}
               stroke={step === i ? "#bbecff" : "#799bdb"}
@@ -265,7 +270,7 @@ export function OrderFlow() {
         )}
       </figcaption>
       <div aria-live="polite" className="flow-caption">
-        {step >= 0 && stages[step][1]}
+        {step >= 0 && <span key={step}>{stages[step][1]}</span>}
       </div>
     </figure>
   );

@@ -213,7 +213,6 @@ small,
   border-color: #606777;
   background: #1c202a;
   color: white;
-  transform: translateY(-1px);
 }
 .btn.primary {
   background: #396df1;
@@ -1132,20 +1131,228 @@ dialog svg {
     padding: 8px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   :root {
+    --settle: cubic-bezier(0.21, 0.82, 0.28, 1);
     scroll-behavior: smooth;
   }
-  .slab,
-  .illuminated {
-    transition: filter 0.4s;
+  @keyframes enter {
+    from {
+      opacity: 0.35;
+      translate: 0 12px;
+    }
   }
-  .illuminated {
-    animation: rise 0.55s ease-out;
+  @keyframes draw {
+    from {
+      scale: 0 1;
+    }
+  }
+  @keyframes assemble {
+    from {
+      opacity: 0.25;
+      translate: 0 -16px;
+    }
   }
   @keyframes rise {
     50% {
       translate: 0 -5px;
+    }
+  }
+  @keyframes signal {
+    from {
+      box-shadow: 0 0 0 3px #4ee3a24a;
+    }
+    to {
+      box-shadow: 0 0 0 10px #4ee3a200;
+    }
+  }
+  .intro > :not(h1),
+  .article > .lead,
+  .hero figcaption {
+    animation: enter 450ms var(--settle) backwards;
+  }
+  .intro h2 {
+    animation-delay: 55ms;
+  }
+  .intro p,
+  .article > .lead {
+    animation-delay: 105ms;
+  }
+  .intro .buttons {
+    animation-delay: 155ms;
+  }
+  .intro .social {
+    animation-delay: 205ms;
+  }
+  .availability i {
+    animation: signal 1.55s ease-out 350ms 2;
+  }
+  .hero figcaption {
+    animation-delay: 260ms;
+  }
+  .flow [data-layer="0"] {
+    --spread: -8px;
+    --delay: 210ms;
+  }
+  .flow [data-layer="1"] {
+    --spread: -3px;
+    --delay: 150ms;
+  }
+  .flow [data-layer="2"] {
+    --spread: 3px;
+    --delay: 90ms;
+  }
+  .flow [data-layer="3"] {
+    --spread: 8px;
+    --delay: 30ms;
+  }
+  .flow [data-layer] {
+    transition:
+      translate 380ms var(--settle),
+      filter 400ms;
+  }
+  .hero .flow[data-started="false"] [data-layer] {
+    animation: assemble 520ms var(--settle) var(--delay) backwards;
+  }
+  .illuminated {
+    animation: rise 550ms ease-out;
+  }
+  .flow-caption span {
+    display: inline-block;
+    animation: enter 250ms var(--settle);
+  }
+  .arrive {
+    animation: enter 470ms var(--settle) backwards;
+  }
+  .section-title.arrive i,
+  .arrive .barline > div > div {
+    transform-origin: left;
+    animation: draw 640ms var(--settle) backwards;
+  }
+  .arrive .barline:nth-child(3) > div > div {
+    animation-delay: 55ms;
+  }
+  .arrive .barline:nth-child(4) > div > div {
+    animation-delay: 110ms;
+  }
+  .arrive .barline:nth-child(5) > div > div {
+    animation-delay: 165ms;
+  }
+  .arrive .barline:nth-child(6) > div > div {
+    animation-delay: 220ms;
+  }
+  dialog[open],
+  .chat-panel,
+  .bar nav.expanded {
+    animation: enter 210ms var(--settle);
+  }
+  .bar nav a {
+    position: relative;
+  }
+  .bar nav a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -5px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--blue);
+    transform-origin: left;
+    scale: 0 1;
+    transition: scale 230ms var(--settle);
+  }
+  .bar nav a:is(:hover, :focus-visible)::after {
+    scale: 1;
+  }
+  .project {
+    transition:
+      transform 310ms var(--settle),
+      border-color 260ms,
+      box-shadow 310ms;
+  }
+  .project:focus-within {
+    border-color: #446198;
+  }
+  .btn,
+  .play,
+  #chat-toggle,
+  .runs a,
+  .shortcut {
+    transition:
+      transform 180ms var(--settle),
+      box-shadow 220ms,
+      color 180ms,
+      background-color 180ms,
+      border-color 180ms;
+  }
+  .btn:active,
+  .play:active,
+  #chat-toggle:active,
+  .runs a:active,
+  .shortcut:active {
+    transform: scale(0.965);
+    transition-duration: 80ms;
+  }
+  :is(a, button) > svg {
+    transition: translate 230ms var(--settle);
+  }
+  :is(a, button):is(:hover, :focus-visible) > .lucide-arrow-right {
+    translate: 3px 0;
+  }
+  a:is(:hover, :focus-visible) > .lucide-arrow-up-right {
+    translate: 2px -2px;
+  }
+  a:is(:hover, :focus-visible) > :is(.lucide-arrow-down, .lucide-download) {
+    translate: 0 2px;
+  }
+  a:is(:hover, :focus-visible) > .lucide-arrow-left {
+    translate: -3px 0;
+  }
+  .social a:is(:hover, :focus-visible) > svg {
+    translate: 0 -3px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .flow[data-started="false"]:has(> svg:hover, .play:hover) [data-layer] {
+      translate: 0 var(--spread);
+    }
+    .flow .slab:hover {
+      filter: brightness(1.2);
+    }
+    .btn:hover:not(:active),
+    .shortcut:hover:not(:active) {
+      transform: translateY(-2px);
+    }
+    .project:hover {
+      transform: translateY(-3px);
+      border-color: #405075;
+      box-shadow: 0 14px 32px #0003;
+    }
+    .restaurant img,
+    .conversation,
+    .art .console {
+      transition:
+        translate 450ms var(--settle),
+        rotate 450ms var(--settle);
+    }
+    .project:hover .restaurant img {
+      translate: 3px -4px;
+      rotate: 1deg;
+    }
+    .project:hover .conversation {
+      translate: -3px -7px;
+      rotate: -1deg;
+    }
+    .project:hover .console {
+      translate: 0 -4px;
+    }
+    .btn.primary:hover,
+    .play:hover,
+    #chat-toggle:hover {
+      box-shadow:
+        0 5px 24px #326cff36,
+        inset 0 1px #ffffff20;
+    }
+    .other:hover {
+      border-color: #486293;
     }
   }
 }

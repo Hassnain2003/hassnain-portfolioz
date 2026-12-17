@@ -172,7 +172,7 @@ export function ChatWidget() {
   }
 
   return (
-    <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-50 w-[calc(100vw-2rem)] sm:w-[360px] flex flex-col">
+    <div className="chat-panel fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-50 w-[calc(100vw-2rem)] sm:w-[360px] flex flex-col">
       <div className="border border-solid border-border rounded-lg bg-background/95 backdrop-blur shadow-xl flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-4 py-3 border-b border-solid border-border/50 bg-panel/50">
           <h3 className="font-mono font-semibold text-foreground">
